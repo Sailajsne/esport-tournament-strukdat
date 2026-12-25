@@ -391,7 +391,7 @@ void jadwalAcak(ListParent L) {
         if (i + 1 < timList.size()) {
             cout << timList[i] << " vs " << timList[i + 1] << endl;
         } else {
-            cout << timList[i] << " mendapat bye" << endl;
+            cout << timList[i] << " vs " << "TBA" << endl;
         }
     }
 }
