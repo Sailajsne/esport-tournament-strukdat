@@ -25,7 +25,6 @@ void createTree(adrNode &root);
 bool isEmpty(adrNode root);
 adrNode createNode(InfoRank x);
 void insertNode(adrNode &root, InfoRank x);
-adrNode searchByPoin(adrNode root, int poin);
 adrNode searchNode(adrNode root, int key, string idPemain);
 void deleteNode(adrNode &root, int key, string idPemain, bool &berhasil);
 void inOrder(adrNode root);

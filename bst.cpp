@@ -1,15 +1,19 @@
 #include "bst.h"
 
-static bool lebihKecil(int poin, const string &id, adrNode p) {
-    return poin < p->info.poin || (poin == p->info.poin && id < p->info.id);
-}
-
 void createTree(adrNode &root) {
     root = Nil;
 }
 
 bool isEmpty(adrNode root) {
     return root == Nil;
+}
+
+adrNode createNode(InfoRank x) {
+    adrNode p = new Node;
+    p->info = x;
+    p->left = Nil;
+    p->right = Nil;
+    return p;
 }
 
 void insertNode(adrNode &root, InfoRank x) {
@@ -104,16 +108,6 @@ void postOrder(adrNode root) {
     }
 }
 
-void reverseInOrder(adrNode root, int &rank) {
-    if (root != Nil) {
-        reverseInOrder(root->right, rank);
-        rank++;
-        cout << rank << ". ";
-        cetakNode(root);
-        reverseInOrder(root->left, rank);
-    }
-}
-
 adrNode findMax(adrNode root) {
     if (root == Nil || root->right == Nil) {
         return root;
@@ -142,17 +136,6 @@ int countNodes(adrNode root) {
         return 0;
     }
     return 1 + countNodes(root->left) + countNodes(root->right);
-}
-
-void updateNode(adrNode &root, string idPemain, int oldPoin, int newPoin, bool &berhasil) {
-    adrNode p = searchNode(root, oldPoin, idPemain);
-    berhasil = false;
-    if (p != Nil) {
-        InfoRank x = p->info;
-        deleteNode(root, oldPoin, idPemain, berhasil);
-        x.poin = newPoin;
-        insertNode(root, x);
-    }
 }
 
 void papanPeringkat(adrNode root) {

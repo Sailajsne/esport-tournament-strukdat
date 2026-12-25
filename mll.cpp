@@ -1,13 +1,15 @@
 #include "mll.h"
 #include <vector>
 #include <algorithm>
+#include <random>
+#include <utility>
 #include <cstdlib>
 
-void createListPemain(ListParent &L) {
+void createListParent(ListParent &L) {
     L.first = nullptr;
 }
 
-bool isEmptyPemain(ListParent L) {
+bool isEmptyParent(ListParent L) {
     return L.first == nullptr;
 }
 
@@ -34,14 +36,6 @@ void dealokasiParent(addressParent &P) {
     }
 }
 
-void dealokasiParent(addressParent &P) {
-    if (P != nullptr) {
-        deleteAllChild(P);
-        delete P;
-        P = nullptr;
-    }
-}
-
 void dealokasiChild(addressChild &C) {
     if (C != nullptr) {
         delete C;
@@ -50,7 +44,7 @@ void dealokasiChild(addressChild &C) {
 }
 
 void insertLastParent(ListParent &L, addressParent P) {
-    if (isEmptyPemain(L)) {
+    if (isEmptyParent(L)) {
         L.first = P;
     } else {
         addressParent last = L.first;
@@ -90,10 +84,10 @@ void deleteParent(ListParent &L, string namaTim, bool &berhasil) {
 }
 
 void deleteChild(addressParent P, string idPemain, bool &berhasil) {
+    berhasil = false;
     if (P != nullptr) {
         addressChild C = P->firstChild;
         addressChild prev = nullptr;
-        berhasil = false;
 
         while (C != nullptr && C->info.id != idPemain) {
             prev = C;
@@ -117,12 +111,16 @@ void deleteChildFromAll(ListParent &L, string idPemain, bool &berhasil) {
     berhasil = false;
 
     while (P != nullptr) {
-        deleteChild(P, idPemain, berhasil);
+        bool terhapus;
+        deleteChild(P, idPemain, terhapus);
+        berhasil = berhasil || terhapus;
         P = P->next;
     }
 }
 
+// Melepas pemain dari tim TANPA dealokasi; elemennya dikembalikan lewat C
 void deleteRelasi(addressParent P, string idPemain, addressChild &C) {
+    C = nullptr;
     if (P != nullptr) {
         addressChild current = P->firstChild;
         addressChild prev = nullptr;
@@ -139,7 +137,7 @@ void deleteRelasi(addressParent P, string idPemain, addressChild &C) {
                 prev->next = current->next;
             }
             C = current;
-            dealokasiChild(C);
+            C->next = nullptr;
         }
     }
 }
@@ -312,24 +310,49 @@ void showKlasemenTim(ListParent L) {
 }
 
 
-void tambahPoinPemain(ListParent L, string idPemain, int tambah, bool &berhasil) {
+void tambahPoinPemain(ListParent L, string idPemain, int tambah,
+                      int &poinLama, int &poinBaru, bool &berhasil) {
     addressParent parentPemilik;
     addressChild C = findChildAll(L, idPemain, parentPemilik);
     berhasil = false;
 
-    if (C != nullptr) {
+    if (C != nullptr && C->info.point + tambah >= 0) {
+        poinLama = C->info.point;
         C->info.point += tambah;
+        poinBaru = C->info.point;
         berhasil = true;
     }
 }
 
-void diskualifikasiTim(ListParent &L, string namaTim, bool &berhasil) {
+// daftarId dan daftarPoin diisi data pemain yang terhapus (untuk sinkron BST)
+void diskualifikasiTim(ListParent &L, string namaTim,
+                       string daftarId[], int daftarPoin[], int &n,
+                       bool &berhasil) {
     addressParent P = findParent(L, namaTim);
     berhasil = false;
+    n = 0;
 
     if (P != nullptr) {
-        deleteAllChild(P);
+        for (addressChild C = P->firstChild; C != nullptr; C = C->next) {
+            daftarId[n] = C->info.id;
+            daftarPoin[n] = C->info.point;
+            n++;
+        }
         deleteParent(L, namaTim, berhasil);
+    }
+}
+
+void transferPemain(ListParent &L, string idPemain, string timTujuan,
+                    bool &berhasil) {
+    addressParent asal;
+    addressChild C = findChildAll(L, idPemain, asal);
+    addressParent tujuan = findParent(L, timTujuan);
+    berhasil = false;
+
+    if (C != nullptr && tujuan != nullptr && tujuan != asal) {
+        deleteRelasi(asal, idPemain, C);
+        insertFirstChild(tujuan, C);
+        berhasil = true;
     }
 }
 
@@ -360,7 +383,8 @@ void jadwalAcak(ListParent L) {
         P = P->next;
     }
 
-    random_shuffle(timList.begin(), timList.end());
+    static mt19937 acak(random_device{}());
+    shuffle(timList.begin(), timList.end(), acak);
 
     cout << "Jadwal Acak Pertandingan:" << endl;
     for (size_t i = 0; i < timList.size(); i += 2) {
@@ -371,8 +395,3 @@ void jadwalAcak(ListParent L) {
         }
     }
 }
-
-
-
-
-
