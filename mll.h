@@ -75,4 +75,5 @@ void diskualifikasiTim(ListParent &L, string namaTim,
 addressChild findMVPTim(addressParent P);
 void transferPemain(ListParent &L, string idPemain, string timTujuan,
                     bool &berhasil);
+void jadwalAcak(ListParent L);               
 #endif
